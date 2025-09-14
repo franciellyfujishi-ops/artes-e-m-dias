@@ -1,0 +1,118 @@
+
+import pygame
+import time
+import random
+
+# Inicializa o pygame
+pygame.init()
+
+# Cores
+branco = (255, 255, 255)
+preto = (0, 0, 0)
+vermelho = (213, 50, 80)
+verde = (0, 255, 0)
+azul = (50, 153, 213)
+
+# Tamanho da tela
+largura = 600
+altura = 400
+tela = pygame.display.set_mode((largura, altura))
+pygame.display.set_caption("Snake Game em Python")
+
+# Controle de FPS
+clock = pygame.time.Clock()
+velocidade_cobra = 15
+
+# Tamanho da cobra
+tamanho_cobra = 10
+
+# Fonte
+fonte = pygame.font.SysFont("bahnschrift", 25)
+
+def mensagem(msg, cor):
+    texto = fonte.render(msg, True, cor)
+    tela.blit(texto, [largura / 6, altura / 3])
+
+def jogo():
+    game_over = False
+    game_close = False
+
+    # Posição inicial
+    x1 = largura / 2
+    y1 = altura / 2
+
+    x1_mudar = 0
+    y1_mudar = 0
+
+    corpo_cobra = []
+    comprimento_cobra = 1
+
+    # Comida
+    comida_x = round(random.randrange(0, largura - tamanho_cobra) / 10.0) * 10.0
+    comida_y = round(random.randrange(0, altura - tamanho_cobra) / 10.0) * 10.0
+
+    while not game_over:
+
+        while game_close:
+            tela.fill(preto)
+            mensagem("Você perdeu! Pressione C para jogar de novo ou Q para sair", vermelho)
+            pygame.display.update()
+
+            for event in pygame.event.get():
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_q:
+                        game_over = True
+                        game_close = False
+                    if event.key == pygame.K_c:
+                        jogo()
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                game_over = True
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_LEFT:
+                    x1_mudar = -tamanho_cobra
+                    y1_mudar = 0
+                elif event.key == pygame.K_RIGHT:
+                    x1_mudar = tamanho_cobra
+                    y1_mudar = 0
+                elif event.key == pygame.K_UP:
+                    y1_mudar = -tamanho_cobra
+                    x1_mudar = 0
+                elif event.key == pygame.K_DOWN:
+                    y1_mudar = tamanho_cobra
+                    x1_mudar = 0
+
+        # Verifica limites da tela
+        if x1 >= largura or x1 < 0 or y1 >= altura or y1 < 0:
+            game_close = True
+
+        x1 += x1_mudar
+        y1 += y1_mudar
+        tela.fill(azul)
+        pygame.draw.rect(tela, verde, [comida_x, comida_y, tamanho_cobra, tamanho_cobra])
+        corpo_cobra.append([x1, y1])
+        if len(corpo_cobra) > comprimento_cobra:
+            del corpo_cobra[0]
+
+        for parte in corpo_cobra[:-1]:
+            if parte == [x1, y1]:
+                game_close = True
+
+        for parte in corpo_cobra:
+            pygame.draw.rect(tela, branco, [parte[0], parte[1], tamanho_cobra, tamanho_cobra])
+
+        pygame.display.update()
+
+        # Quando a cobra come
+        if x1 == comida_x and y1 == comida_y:
+            comida_x = round(random.randrange(0, largura - tamanho_cobra) / 10.0) * 10.0
+            comida_y = round(random.randrange(0, altura - tamanho_cobra) / 10.0) * 10.0
+            comprimento_cobra += 1
+
+        clock.tick(velocidade_cobra)
+
+    pygame.quit()
+    quit()
+
+jogo()
